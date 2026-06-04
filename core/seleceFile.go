@@ -36,7 +36,7 @@ func getUniqueFilePath(dstDir, fileName string) string {
 	}
 }
 
-func SafeMv(root, dst string) {
+func SafeMv(root, dst string, pattern []string) {
 	fps := finder.FindAllFiles(root)
 
 	// 确保目标目录存在
@@ -47,6 +47,16 @@ func SafeMv(root, dst string) {
 
 	// 移动所有文件到目标目录
 	for _, filePath := range fps {
+		// 如果指定了文件模式过滤，则只处理匹配的文件
+		if pattern != nil {
+			// 检查当前文件路径是否在允许的 pattern 列表中
+			// 如果不在列表中，跳过该文件，继续处理下一个
+			ext := filepath.Ext(filePath)
+			ext = strings.Replace(ext, ".", "", -1)
+			if !inSlice(ext, pattern) {
+				continue
+			}
+		}
 		fileName := filepath.Base(filePath)
 
 		// 获取不冲突的目标路径
@@ -60,4 +70,14 @@ func SafeMv(root, dst string) {
 
 		fmt.Printf("已移动: %s -> %s\n", filePath, targetPath)
 	}
+}
+
+func inSlice(key string, pattern []string) bool {
+	// 判断key是否在pattern切片中
+	for _, v := range pattern {
+		if v == key {
+			return true
+		}
+	}
+	return false
 }
