@@ -37,7 +37,9 @@ func getUniqueFilePath(dstDir, fileName string) string {
 }
 
 func SafeMv(root, dst string, pattern []string) {
+	fmt.Println("正在扫描文件...")
 	fps := finder.FindAllFiles(root)
+	fmt.Printf("找到 %d 个文件，开始处理...\n", len(fps))
 
 	// 确保目标目录存在
 	if err := os.MkdirAll(dst, os.ModePerm); err != nil {
@@ -46,14 +48,20 @@ func SafeMv(root, dst string, pattern []string) {
 	}
 
 	// 移动所有文件到目标目录
-	for _, filePath := range fps {
+	movedCount := 0
+	skippedCount := 0
+	for i, filePath := range fps {
+		// 显示进度
+		if (i+1)%100 == 0 || i+1 == len(fps) {
+			fmt.Printf("进度: %d/%d\n", i+1, len(fps))
+		}
+
 		// 如果指定了文件模式过滤，则只处理匹配的文件
 		if pattern != nil {
-			// 检查当前文件路径是否在允许的 pattern 列表中
-			// 如果不在列表中，跳过该文件，继续处理下一个
 			ext := filepath.Ext(filePath)
 			ext = strings.Replace(ext, ".", "", -1)
 			if !inSlice(ext, pattern) {
+				skippedCount++
 				continue
 			}
 		}
@@ -68,8 +76,15 @@ func SafeMv(root, dst string, pattern []string) {
 			continue
 		}
 
-		fmt.Printf("已移动: %s -> %s\n", filePath, targetPath)
+		movedCount++
+		if movedCount <= 10 || movedCount%50 == 0 {
+			fmt.Printf("已移动: %s -> %s\n", filePath, targetPath)
+		}
 	}
+
+	fmt.Printf("\n处理完成！\n")
+	fmt.Printf("成功移动: %d 个文件\n", movedCount)
+	fmt.Printf("跳过: %d 个文件\n", skippedCount)
 }
 
 func inSlice(key string, pattern []string) bool {
