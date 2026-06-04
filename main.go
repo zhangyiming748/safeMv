@@ -10,7 +10,8 @@ import (
 )
 
 var (
-	version = "1.0.0"
+	// version 通过 ldflags 在编译时注入，格式: -X main.version=v1.0.0
+	version = "dev"
 	rootDir string
 	dstDir  string
 	pattern string
